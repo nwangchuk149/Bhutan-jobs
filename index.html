@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhutan Job & BCSE Prep Hub</title>
+<style>
+  :root {
+    --primary: #d97706;
+    --primary-dark: #b45309;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+  header { background: linear-gradient(135deg, #d97706, #ea580c); color: white; padding: 18px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: relative; }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p { font-size: 0.82rem; opacity: 0.9; margin-top: 4px; }
+  .user-bar { background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: #92400e; }
+  .logout-btn { background: transparent; border: 1px solid #d97706; color: #b45309; padding: 4px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.78rem; }
+  .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .tab { flex: 1; padding: 14px 8px; text-align: center; font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: #fef3c7; color: #92400e; margin-bottom: 8px; }
+  .badge.pro { background: #dcfce7; color: #166534; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+  .btn { display: inline-block; width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn:hover { background: var(--primary-dark); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn.outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+  .quiz-option { display: block; width: 100%; text-align: left; padding: 12px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.9rem; }
+  .quiz-option.correct { background: #dcfce7; border-color: #16a34a; color: #166534; font-weight: 600; }
+  .quiz-option.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .qr-box { text-align: center; padding: 16px; background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 12px; margin: 12px 0; }
+  .qr-placeholder { width: 160px; height: 160px; margin: 10px auto; background: #fff; border: 2px solid #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f172a; border-radius: 8px; padding: 10px; }
+  input[type="text"], input[type="email"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; margin: 6px 0 12px; }
+  .status-msg { font-size: 0.85rem; margin-top: 10px; font-weight: 600; line-height: 1.4; }
+  .search-bar { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; font-size: 0.95rem; }
+  .otp-input { letter-spacing: 6px; font-size: 1.3rem !important; font-weight: 700; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bhutan Job & BCSE Prep Hub</h1>
+  <p>Civil Service Exam Practice & Daily Vacancy Alerts</p>
+</header>
+
+<!-- LOGGED IN USER BAR -->
+<div id="userBar" class="user-bar" style="display:none;">
+  <span>Signed in as <strong id="loggedUserEmail"></strong></span>
+  <button class="logout-btn" onclick="logoutUser()">Logout</button>
+</div>
+
+<!-- LOGIN GATE SCREEN -->
+<div id="loginScreen" class="container">
+  <div class="card" style="margin-top: 12px;">
+    <span class="badge">Account Verification</span>
+    <h3>Sign in with Email</h3>
+    <p>Enter your email address to receive a 6-digit verification code and access your account.</p>
+
+    <div id="stepEmail">
+      <label for="emailInput" style="font-size:0.85rem; font-weight:600;">Email Address</label>
+      <input type="email" id="emailInput" placeholder="yourname@gmail.com" required>
+      <button class="btn" id="sendCodeBtn" onclick="sendVerificationCode()">Send Verification Code</button>
+    </div>
+
+    <div id="stepOtp" style="display:none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+      <label for="otpInput" style="font-size:0.85rem; font-weight:600;">Enter 6-Digit Verification Code</label>
+      <input type="text" id="otpInput" class="otp-input" maxlength="6" placeholder="000000">
+      <button class="btn" id="verifyCodeBtn" onclick="verifyEmailCode()">Verify & Login</button>
+      <button class="btn outline" style="margin-top: 8px;" onclick="resetLoginStep()">Change Email</button>
+    </div>
+
+    <div id="authStatus" class="status-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP CONTENT (VISIBLE AFTER LOGIN) -->
+<div id="mainApp" style="display:none;">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('jobs', this)">Jobs & Tenders</div>
+    <div class="tab" onclick="switchTab('quiz', this)">BCSE Quiz</div>
+    <div class="tab" onclick="switchTab('unlock', this)">Unlock Pro (Nu. 99)</div>
+  </div>
+
+  <div class="container">
+    <!-- JOBS SECTION -->
+    <div id="jobs" class="section active">
+      <input type="text" class="search-bar" id="jobSearch" onkeyup="filterJobs()" placeholder="Search jobs by agency, dzongkhag, or title...">
+      <div id="jobList">
+        <div class="card job-item">
+          <span class="badge">RCSC / Civil Service</span>
+          <h3>Administrative Assistant — Thimphu</h3>
+          <p>Royal Civil Service Commission • Deadline: Open • Qualification: Class XII / Diploma</p>
+          <button class="btn outline" onclick="alert('Application portal link: rcsc.gov.bt')">View Details</button>
+        </div>
+        <div class="card job-item">
+          <span class="badge">Corporate / Banking</span>
+          <h3>IT Support Officer — Bank of Bhutan</h3>
+          <p>Thimphu Head Office • Full-Time • Qualification: Bachelor in IT / Computer Science</p>
+          <button class="btn outline" onclick="alert('Visit bob.bt/careers to submit your CV.')">View Details</button>
+        </div>
+        <div class="card job-item">
+          <span class="badge">Dzongkhag Vacancy</span>
+          <h3>Site Engineer (Civil) — Trongsa Dzongkhag</h3>
+          <p>Trongsa Administration • Contract • Qualification: Diploma / Degree in Civil Engineering</p>
+          <button class="btn outline" onclick="alert('Contact Trongsa Dzongkhag HR Office for submission details.')">View Details</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ SECTION -->
+    <div id="quiz" class="section">
+      <div class="card">
+        <span class="badge">Free Sample Question 1</span>
+        <h3>Which year was the Constitution of the Kingdom of Bhutan enacted?</h3>
+        <button class="quiz-option" onclick="checkAnswer(this, false)">A. 2005</button>
+        <button class="quiz-option" onclick="checkAnswer(this, true)">B. 2008</button>
+        <button class="quiz-option" onclick="checkAnswer(this, false)">C. 2010</button>
+        <button class="quiz-option" onclick="checkAnswer(this, false)">D. 2006</button>
+      </div>
+
+      <div class="card">
+        <span class="badge">Free Sample Question 2</span>
+        <h3>What are the four pillars of Gross National Happiness (GNH)?</h3>
+        <button class="quiz-option" onclick="checkAnswer(this, true)">A. Sustainable Socio-Economic Development, Environmental Conservation, Cultural Preservation, Good Governance</button>
+        <button class="quiz-option" onclick="checkAnswer(this, false)">B. Tourism, Hydropower, Agriculture, Education</button>
+      </div>
+
+      <div id="proQuizContainer" class="card">
+        <span class="badge pro" id="proBadge">Locked • Pro Mock Test</span>
+        <h3>BCSE Full Prelim Mock Paper (50 Questions + Answer Key)</h3>
+        <p id="proDesc">Unlock full English, Dzongkha, Data Interpretation, and Current Affairs mock papers for Nu. 99.</p>
+        <div id="proQuestions" style="display:none; margin-top:12px;">
+          <p><strong>Pro Question 1:</strong> Who is the constitutional head of the Judiciary in Bhutan?</p>
+          <button class="quiz-option" onclick="checkAnswer(this, true)">A. Chief Justice of Bhutan</button>
+          <button class="quiz-option" onclick="checkAnswer(this, false)">B. Prime Minister</button>
+        </div>
+        <button class="btn" id="goUnlockBtn" onclick="switchTab('unlock', document.querySelectorAll('.tab')[2])">Unlock Full Access (Nu. 99)</button>
+      </div>
+    </div>
+
+    <!-- UNLOCK / mBoB QR SECTION -->
+    <div id="unlock" class="section">
+      <div class="card">
+        <span class="badge pro">Lifetime Access • Nu. 99</span>
+        <h3>Pay via mBoB QR Code</h3>
+        <p>Scan the QR code below using your mBoB app, transfer <strong>Nu. 99</strong>, and enter your mBoB Journal Number to unlock all BCSE mock tests.</p>
+        
+        <div class="qr-box">
+          <strong>Bank of Bhutan (mBoB)</strong>
+          <div class="qr-placeholder">
+            [PLACE YOUR mBoB QR IMAGE HERE]<br><br>Account: Your BoB Acc
+          </div>
+          <small>Amount: <strong>Nu. 99.00</strong></small>
+        </div>
+
+        <label for="journalInput" style="font-size:0.85rem; font-weight:600;">Enter mBoB Journal Number:</label>
+        <input type="text" id="journalInput" placeholder="e.g., 123456789">
+        <button class="btn" onclick="verifyPayment()">Verify & Unlock Pro</button>
+        <div id="paymentStatus" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPABASE SDK FOR REAL EMAIL OTP -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+  const isConfigured = SUPABASE_URL !== 'YOUR_SUPABASE_URL' && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
+  const supabaseClient = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  let demoGeneratedOtp = null;
+  let pendingEmail = '';
+
+  function setAuthMessage(msg, isError = false) {
+    const el = document.getElementById('authStatus');
+    el.style.color = isError ? '#dc2626' : '#16a34a';
+    el.innerHTML = msg;
+  }
+
+  async function sendVerificationCode() {
+    const email = document.getElementById('emailInput').value.trim();
+    if (!email || !email.includes('@')) {
+      setAuthMessage('Please enter a valid email address.', true);
+      return;
+    }
+
+    pendingEmail = email;
+    const btn = document.getElementById('sendCodeBtn');
+    btn.disabled = true;
+    btn.innerText = 'Sending...';
+
+    if (isConfigured) {
+      const { error } = await supabaseClient.auth.signInWithOtp({ email: email });
+      btn.disabled = false;
+      btn.innerText = 'Send Verification Code';
+
+      if (error) {
+        setAuthMessage('Error: ' + error.message, true);
+        return;
+      }
+      document.getElementById('stepOtp').style.display = 'block';
+      setAuthMessage('A 6-digit verification code has been sent to <strong>' + email + '</strong>. Check your inbox or spam folder.');
+    } else {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerText = 'Send Verification Code';
+        demoGeneratedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        document.getElementById('stepOtp').style.display = 'block';
+        setAuthMessage('Demo Mode (Add Supabase keys for real inbox delivery): Your test code is <strong>' + demoGeneratedOtp + '</strong>');
+      }, 600);
+    }
+  }
+
+  async function verifyEmailCode() {
+    const code = document.getElementById('otpInput').value.trim();
+    if (code.length !== 6) {
+      setAuthMessage('Please enter the 6-digit verification code.', true);
+      return;
+    }
+
+    const btn = document.getElementById('verifyCodeBtn');
+    btn.disabled = true;
+    btn.innerText = 'Verifying...';
+
+    if (isConfigured) {
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: pendingEmail,
+        token: code,
+        type: 'email'
+      });
+      btn.disabled = false;
+      btn.innerText = 'Verify & Login';
+
+      if (error) {
+        setAuthMessage('Invalid or expired code: ' + error.message, true);
+        return;
+      }
+      completeLogin(pendingEmail);
+    } else {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerText = 'Verify & Login';
+        if (code === demoGeneratedOtp) {
+          completeLogin(pendingEmail);
+        } else {
+          setAuthMessage('Incorrect code. Please enter ' + demoGeneratedOtp + '.', true);
+        }
+      }, 400);
+    }
+  }
+
+  function completeLogin(email) {
+    localStorage.setItem('bhutan_app_user_email', email);
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('userBar').style.display = 'flex';
+    document.getElementById('loggedUserEmail').innerText = email;
+    applyUnlockState();
+  }
+
+  function resetLoginStep() {
+    document.getElementById('stepOtp').style.display = 'none';
+    document.getElementById('otpInput').value = '';
+    setAuthMessage('');
+  }
+
+  async function logoutUser() {
+    if (isConfigured) {
+      await supabaseClient.auth.signOut();
+    }
+    localStorage.removeItem('bhutan_app_user_email');
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('userBar').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'block';
+    resetLoginStep();
+  }
+
+  function switchTab(tabId, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function filterJobs() {
+    const query = document.getElementById('jobSearch').value.toLowerCase();
+    document.querySelectorAll('.job-item').forEach(item => {
+      item.style.display = item.innerText.toLowerCase().includes(query) ? 'block' : 'none';
+    });
+  }
+
+  function checkAnswer(btn, isCorrect) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.quiz-option').forEach(b => {
+      b.classList.remove('correct', 'wrong');
+    });
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+
+  function verifyPayment() {
+    const jid = document.getElementById('journalInput').value.trim();
+    const status = document.getElementById('paymentStatus');
+    if (jid.length < 5) {
+      status.style.color = '#dc2626';
+      status.innerText = 'Please enter a valid mBoB Journal Number (at least 5 digits).';
+      return;
+    }
+    const userEmail = localStorage.getItem('bhutan_app_user_email') || 'default';
+    localStorage.setItem('bcse_pro_unlocked_' + userEmail, 'true');
+    localStorage.setItem('bcse_journal_id_' + userEmail, jid);
+    status.style.color = '#16a34a';
+    status.innerText = 'Journal #' + jid + ' recorded! Pro Mock Tests are now unlocked.';
+    applyUnlockState();
+  }
+
+  function applyUnlockState() {
+    const userEmail = localStorage.getItem('bhutan_app_user_email') || 'default';
+    if (localStorage.getItem('bcse_pro_unlocked_' + userEmail) === 'true') {
+      document.getElementById('proBadge').innerText = 'Unlocked • Pro Member';
+      document.getElementById('proDesc').innerText = 'You have full access to Pro BCSE Mock Questions.';
+      document.getElementById('proQuestions').style.display = 'block';
+      document.getElementById('goUnlockBtn').style.display = 'none';
+    } else {
+      document.getElementById('proBadge').innerText = 'Locked • Pro Mock Test';
+      document.getElementById('proDesc').innerText = 'Unlock full English, Dzongkha, Data Interpretation, and Current Affairs mock papers for Nu. 99.';
+      document.getElementById('proQuestions').style.display = 'none';
+      document.getElementById('goUnlockBtn').style.display = 'inline-block';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (isConfigured) {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data && data.session && data.session.user) {
+        completeLogin(data.session.user.email);
+        return;
+      }
+    }
+    const savedEmail = localStorage.getItem('bhutan_app_user_email');
+    if (savedEmail) {
+      completeLogin(savedEmail);
+    }
+  });
+</script>
+</body>
+</html>
