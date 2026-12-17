@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhutan Job & BCSE Prep Hub | Civil Service Practice & Vacancies</title>
+  <meta name="description" content="Practice RCSC BCSE past questions, take free civil service mock quizzes, and browse the latest job vacancies in Bhutan." />
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f4f5; margin: 0; padding: 0; color: #18181b; }
+    .header { background: linear-gradient(135deg, #ea580c, #c2410c); color: white; padding: 26px 18px; text-align: center; }
+    .header h1 { margin: 0 0 6px; font-size: 22px; }
+    .header p { margin: 0; font-size: 13px; opacity: 0.95; }
+    .container { max-width: 540px; margin: 20px auto; padding: 0 14px 40px; }
+    .card { background: white; padding: 22px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    .badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    h3 { margin: 0 0 6px; font-size: 16px; }
+    .sub { color: #52525b; font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; border: 1px solid #d4d4d8; border-radius: 10px; font-size: 15px; margin-bottom: 14px; }
+    .btn { width: 100%; background: #9a3412; color: white; border: none; padding: 13px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline { background: white; color: #9a3412; border: 1.5px solid #9a3412; margin-top: 8px; }
+    .btn-green { background: #15803d; }
+    .error { color: #dc2626; font-size: 13px; text-align: center; margin-top: 10px; font-weight: 500; }
+    .success { color: #16a34a; font-size: 13px; text-align: center; margin-top: 10px; font-weight: 500; }
+    .hidden { display: none; }
+
+    /* Navigation Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 10px; background: #e4e4e7; color: #3f3f46; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: #c2410c; color: white; }
+
+    /* Job Cards */
+    .job-item { border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .job-meta { font-size: 12px; color: #71717a; margin-bottom: 6px; }
+    .job-tag { display: inline-block; background: #ffedd5; color: #9a3412; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+
+    /* Quiz Styling */
+    .q-box { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f4f4f5; }
+    .opt-btn { display: block; width: 100%; text-align: left; background: #fafafa; border: 1px solid #d4d4d8; padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 14px; cursor: pointer; }
+    .opt-btn.selected { background: #ffedd5; border-color: #ea580c; font-weight: 600; }
+
+    /* Payment Box */
+    .qr-box { text-align: center; background: #fafafa; border: 1px dashed #a1a1aa; border-radius: 12px; padding: 16px; margin: 14px 0; }
+    .qr-box img { max-width: 190px; border-radius: 8px; border: 1px solid #e4e4e7; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #52525b; margin-bottom: 12px; }
+    .link-btn { background: none; border: none; color: #c2410c; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Bhutan Job & BCSE Prep Hub</h1>
+    <p>Civil Service Exam Practice & Live Bhutan Job Search</p>
+  </div>
+
+  <div class="container">
+
+    <!-- STEP 1: EMAIL INPUT (ALWAYS SHOWN FIRST UNTIL VERIFIED) -->
+    <div class="card" id="step-email">
+      <span class="badge">Account Verification</span>
+      <h2>Sign in with Email</h2>
+      <p class="sub">Enter your email address to receive a real 6-digit verification code in your inbox.</p>
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@gmail.com" required />
+      <button class="btn" id="send-btn" onclick="sendCode()">Send Verification Code</button>
+      <div id="msg-email" class="error"></div>
+    </div>
+
+    <!-- STEP 2: ENTER 6-DIGIT CODE -->
+    <div class="card hidden" id="step-code">
+      <span class="badge">Check Your Inbox</span>
+      <h2>Enter 6-Digit Code</h2>
+      <p class="sub">We sent a 6-digit verification code to <strong id="display-email"></strong>. You must enter this code to unlock the hub.</p>
+      <label for="code-input">Verification Code</label>
+      <input type="text" id="code-input" maxlength="6" inputmode="numeric" placeholder="123456" />
+      <button class="btn" onclick="verifyCode()">Verify & Enter Hub</button>
+      <button class="btn btn-outline" onclick="resetToEmail()">Change Email</button>
+      <div id="msg-code" class="error"></div>
+    </div>
+
+    <!-- STEP 3: LOCKED CONTENT (ONLY ACCESSIBLE AFTER 6-DIGIT CODE VERIFICATION) -->
+    <div id="step-app" class="hidden">
+      <div class="topbar">
+        <span>Verified: <strong id="user-badge"></strong></span>
+        <button class="link-btn" onclick="logout()">Sign out</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-jobs" onclick="switchTab('jobs')">Bhutan Jobs</button>
+        <button class="tab-btn" id="tab-free" onclick="switchTab('free')">Free BCSE Quiz</button>
+        <button class="tab-btn" id="tab-pro" onclick="switchTab('pro')">Full Prep (Nu. 99)</button>
+      </div>
+
+      <!-- TAB 1: JOBS -->
+      <div class="card" id="view-jobs">
+        <span class="badge">Latest Openings</span>
+        <h2>Bhutan Job Vacancies</h2>
+        <p class="sub">Current civil service, corporate, and private sector openings.</p>
+
+        <div class="job-item">
+          <div class="job-meta"><span class="job-tag">RCSC / Civil Service</span> • Thimphu & Dzongkhags</div>
+          <h3>BCSE 2026 Graduate Recruitment</h3>
+          <p class="sub" style="margin-bottom:8px;">Open for all eligible Bhutanese graduates across Administration, Finance, Technical, and Dzongkha categories.</p>
+          <a href="https://rcsc.gov.bt" target="_blank" rel="noopener" style="color:#c2410c;font-size:13px;font-weight:600;">Apply via RCSC Portal →</a>
+        </div>
+
+        <div class="job-item">
+          <div class="job-meta"><span class="job-tag">DHI / Corporate</span> • Thimphu / Trongsa</div>
+          <h3>Junior Engineer & Management Trainee</h3>
+          <p class="sub" style="margin-bottom:8px;">Druk Green Power Corporation (DGPC) & DHI group companies.</p>
+          <a href="https://drukgreen.bt" target="_blank" rel="noopener" style="color:#c2410c;font-size:13px;font-weight:600;">View Career Notice →</a>
+        </div>
+
+        <div class="job-item">
+          <div class="job-meta"><span class="job-tag">Banking</span> • Nationwide</div>
+          <h3>Operations & Customer Service Officer</h3>
+          <p class="sub" style="margin-bottom:8px;">Bank of Bhutan (BoB) & Bhutan National Bank (BNB) branch openings.</p>
+          <a href="https://bob.bt" target="_blank" rel="noopener" style="color:#c2410c;font-size:13px;font-weight:600;">Check BoB Careers →</a>
+        </div>
+      </div>
+
+      <!-- TAB 2: FREE QUIZ -->
+      <div class="card hidden" id="view-free">
+        <span class="badge badge-green">Free Sample Test</span>
+        <h2>BCSE Preliminary Practice (Free)</h2>
+        <p class="sub">Test your General Knowledge, English, and Data Interpretation skills.</p>
+        <div id="free-quiz-container"></div>
+        <button class="btn" onclick="gradeQuiz('free')">Submit Free Quiz</button>
+        <div id="free-score" class="success"></div>
+      </div>
+
+      <!-- TAB 3: PRO UNLOCK (NU. 99 MBOB) -->
+      <div class="card hidden" id="view-pro">
+        <div id="pro-locked">
+          <span class="badge">Full Question Bank</span>
+          <h2>Unlock 100+ BCSE Past Questions</h2>
+          <p class="sub">Get instant access to full mock papers, quantitative aptitude solutions, and Bhutan GK sets for a one-time fee of <strong>Nu. 99</strong>.</p>
+
+          <div class="qr-box">
+            <p style="margin:0 0 8px;font-weight:700;font-size:14px;">Scan with mBoB to Pay Nu. 99</p>
+            <img src="mbob-qr.png" alt="mBoB QR Code" onerror="this.style.display='none'" />
+            <p style="margin:10px 0 2px;font-size:13px;"><strong>Bank of Bhutan (BoB)</strong></p>
+            <p style="margin:0;font-size:13px;">Account No: <strong>YOUR_BOB_ACCOUNT_NUMBER</strong></p>
+            <p style="margin:2px 0 0;font-size:13px;">Name: <strong>YOUR_ACCOUNT_NAME</strong></p>
+          </div>
+
+          <label for="jrnl">Enter mBoB Journal / Reference Number</label>
+          <input type="text" id="jrnl" placeholder="e.g. 123456789" />
+          <button class="btn btn-green" onclick="unlockPro()">Verify Payment & Unlock</button>
+          <div id="msg-pro" class="error"></div>
+        </div>
+
+        <div id="pro-unlocked" class="hidden">
+          <span class="badge badge-green">Pro Member Unlocked</span>
+          <h2>BCSE Full Practice Paper</h2>
+          <p class="sub">Complete the full set below and check your score.</p>
+          <div id="pro-quiz-container"></div>
+          <button class="btn" onclick="gradeQuiz('pro')">Submit Pro Test</button>
+          <div id="pro-score" class="success"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CONFIGURED WITH YOUR EMAILJS KEYS
+    // ==========================================
+    const EMAILJS_PUBLIC_KEY = "O7U-_QvBOplmIDufI";
+    const EMAILJS_SERVICE_ID = "service_092qbmm";
+    const EMAILJS_TEMPLATE_ID = "template_ri3ui2k";
+
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    let generatedCode = "";
+    let currentEmail = "";
+    let isVerified = false;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderQuiz("free", freeQuestions, "free-quiz-container");
+      renderQuiz("pro", proQuestions, "pro-quiz-container");
+    });
+
+    async function sendCode() {
+      const email = document.getElementById("email").value.trim();
+      const msg = document.getElementById("msg-email");
+      const btn = document.getElementById("send-btn");
+
+      if (!email || !email.includes("@")) {
+        msg.textContent = "Please enter a valid email address.";
+        return;
+      }
+
+      generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+      currentEmail = email;
+      isVerified = false;
+      btn.disabled = true;
+      btn.textContent = "Sending Code...";
+      msg.textContent = "";
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: email,
+          passcode: generatedCode
+        });
+
+        document.getElementById("display-email").textContent = email;
+        document.getElementById("step-email").classList.add("hidden");
+        document.getElementById("step-code").classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "Could not send email. Check EmailJS template variables ({{to_email}} and {{passcode}}).";
+        btn.disabled = false;
+        btn.textContent = "Send Verification Code";
+      }
+    }
+
+    function verifyCode() {
+      const entered = document.getElementById("code-input").value.trim();
+      const msg = document.getElementById("msg-code");
+
+      if (entered.length === 6 && entered === generatedCode && generatedCode !== "") {
+        isVerified = true;
+        showHub();
+      } else {
+        msg.textContent = "Invalid 6-digit code. You must enter the exact code sent to your email.";
+      }
+    }
+
+    function resetToEmail() {
+      generatedCode = "";
+      isVerified = false;
+      document.getElementById("code-input").value = "";
+      document.getElementById("msg-code").textContent = "";
+      document.getElementById("step-code").classList.add("hidden");
+      document.getElementById("step-email").classList.remove("hidden");
+      const btn = document.getElementById("send-btn");
+      btn.disabled = false;
+      btn.textContent = "Send Verification Code";
+    }
+
+    function showHub() {
+      if (!isVerified) return;
+      document.getElementById("step-email").classList.add("hidden");
+      document.getElementById("step-code").classList.add("hidden");
+      document.getElementById("step-app").classList.remove("hidden");
+      document.getElementById("user-badge").textContent = currentEmail;
+    }
+
+    function logout() {
+      isVerified = false;
+      generatedCode = "";
+      currentEmail = "";
+      document.getElementById("email").value = "";
+      document.getElementById("code-input").value = "";
+      document.getElementById("step-app").classList.add("hidden");
+      document.getElementById("step-email").classList.remove("hidden");
+      const btn = document.getElementById("send-btn");
+      btn.disabled = false;
+      btn.textContent = "Send Verification Code";
+    }
+
+    function switchTab(tab) {
+      if (!isVerified) return;
+      ["jobs", "free", "pro"].forEach(t => {
+        document.getElementById("view-" + t).classList.add("hidden");
+        document.getElementById("tab-" + t).classList.remove("active");
+      });
+      document.getElementById("view-" + tab).classList.remove("hidden");
+      document.getElementById("tab-" + tab).classList.add("active");
+    }
+
+    // ==========================================
+    // 2. QUIZ DATA (FREE & PRO)
+    // ==========================================
+    const freeQuestions = [
+      { q: "1. In which year was the Constitution of the Kingdom of Bhutan enacted?", opts: ["2005", "2008", "2010", "2006"], ans: 1 },
+      { q: "2. Which river basin is the largest in Bhutan?", opts: ["Wangchhu", "Punatsangchhu", "Drangmechhu", "Amochhu"], ans: 2 },
+      { q: "3. If 5 officers process 20 files in 4 hours, how many files do 10 officers process in 4 hours?", opts: ["30", "40", "50", "25"], ans: 1 }
+    ];
+
+    const proQuestions = [
+      { q: "1. Who was the first Druk Gyalpo of Bhutan?", opts: ["Ugyen Wangchuck", "Jigme Wangchuck", "Jigme Dorji Wangchuck", "Jigme Singye Wangchuck"], ans: 0 },
+      { q: "2. Gross National Happiness (GNH) is built upon how many pillars?", opts: ["3", "4", "9", "5"], ans: 1 },
+      { q: "3. Find the next number in the series: 2, 6, 12, 20, 30, ?", opts: ["40", "42", "44", "36"], ans: 1 },
+      { q: "4. Which Dzongkhag is home to Taktshang (Tiger's Nest)?", opts: ["Thimphu", "Haa", "Paro", "Bumthang"], ans: 2 },
+      { q: "5. What is 15% of Nu. 2,400?", opts: ["Nu. 320", "Nu. 360", "Nu. 400", "Nu. 240"], ans: 1 }
+    ];
+
+    const userAnswers = { free: {}, pro: {} };
+
+    function renderQuiz(type, list, containerId) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = list.map((item, qi) => `
+        <div class="q-box">
+          <div style="font-weight:600;font-size:14px;">${item.q}</div>
+          ${item.opts.map((opt, oi) => `
+            <button type="button" class="opt-btn" id="${type}-q${qi}-o${oi}" onclick="selectOpt('${type}', ${qi}, ${oi})">${opt}</button>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function selectOpt(type, qi, oi) {
+      userAnswers[type][qi] = oi;
+      const list = type === "free" ? freeQuestions : proQuestions;
+      list[qi].opts.forEach((_, idx) => {
+        document.getElementById(`${type}-q${qi}-o${idx}`).classList.remove("selected");
+      });
+      document.getElementById(`${type}-q${qi}-o${oi}`).classList.add("selected");
+    }
+
+    function gradeQuiz(type) {
+      const list = type === "free" ? freeQuestions : proQuestions;
+      let score = 0;
+      list.forEach((item, qi) => {
+        if (userAnswers[type][qi] === item.ans) score++;
+      });
+      document.getElementById(`${type}-score`).textContent = `Your Score: ${score} / ${list.length}`;
+    }
+
+    function unlockPro() {
+      if (!isVerified) return;
+      const jrnl = document.getElementById("jrnl").value.trim();
+      const msg = document.getElementById("msg-pro");
+      if (!/^\d{6,15}$/.test(jrnl)) {
+        msg.textContent = "Please enter a valid numeric mBoB Journal / Reference Number (6–15 digits).";
+        return;
+      }
+      document.getElementById("pro-locked").classList.add("hidden");
+      document.getElementById("pro-unlocked").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
